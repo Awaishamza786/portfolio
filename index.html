@@ -30,13 +30,13 @@
       <a href="#contact" class="portfolio-nav-link">Contact</a>
     </nav>
 
-    <!-- Header Actions: Hire Button & Owner Login -->
+    <!-- Header Actions: Hire & Resume Buttons -->
     <div class="header-actions">
       <a href="#contact" class="btn btn-emerald btn-sm">
         <span>💼</span> Hire Me
       </a>
-      <a href="jobpilot.html" class="btn btn-secondary btn-sm" title="Private JobPilot Discovery System (Owner Access)">
-        <span>🔐</span> JobPilot Engine
+      <a href="mailto:awaishamza579@gmail.com?subject=Resume%20Request%20-%20Awais%20Hamza" class="btn btn-secondary btn-sm" title="Request Official Resume">
+        <span>📄</span> Request Resume
       </a>
     </div>
   </header>
@@ -71,8 +71,8 @@
           <a href="#projects" class="btn btn-primary">
             <span>🚀</span> Explore Play Store Apps
           </a>
-          <a href="jobpilot.html" class="btn btn-secondary">
-            <span>📄</span> View Tailored Resumes
+          <a href="#contact" class="btn btn-secondary">
+            <span>📞</span> Contact Directly
           </a>
           <a href="mailto:awaishamza579@gmail.com" class="btn btn-emerald">
             <span>✉️</span> Get in Touch
@@ -649,9 +649,6 @@
        ======================================================================== -->
   <footer style="text-align: center; padding: 2.5rem; border-top: 1px solid var(--border-subtle); color: var(--text-muted); font-size: 0.85rem;">
     <p>© 2026 Awais Hamza • Native Android Developer • Built with zero paid dependencies.</p>
-    <div style="margin-top: 0.75rem;">
-      <a href="jobpilot.html" style="color: var(--accent-cyan); text-decoration: none; font-size: 0.8rem;">🔐 JobPilot Engine (Owner Portal)</a>
-    </div>
   </footer>
 
   <script>
@@ -661,6 +658,26 @@
       const msg = encodeURIComponent(document.getElementById('contactSenderMsg')?.value || '');
       const mailtoUrl = `mailto:awaishamza579@gmail.com?subject=${subject}&body=Hi Awais,%0A%0A${msg}%0A%0ABest regards,%0A${name}`;
       window.location.href = mailtoUrl;
+    }
+
+    // Secret Owner Shortcut: Press Ctrl + Shift + J to open JobPilot
+    document.addEventListener('keydown', (e) => {
+      if (e.ctrlKey && e.shiftKey && (e.key === 'J' || e.key === 'j')) {
+        window.location.href = 'jobpilot.html';
+      }
+    });
+
+    // Secret Owner Click: Click logo 5 times to open JobPilot
+    let logoClicks = 0;
+    const logoEl = document.querySelector('.brand-logo');
+    if (logoEl) {
+      logoEl.style.cursor = 'pointer';
+      logoEl.addEventListener('click', () => {
+        logoClicks++;
+        if (logoClicks >= 5) {
+          window.location.href = 'jobpilot.html';
+        }
+      });
     }
   </script>
 </body>
