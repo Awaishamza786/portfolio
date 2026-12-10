@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>JobPilot — Private Automated Job Discovery & Resume System</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <!-- ========================================================================
+       AUTH LOCK GATE MODAL (RESTRICTED TO awaishamza579@gmail.com)
+       ======================================================================== -->
+  <div class="modal-overlay auth-gate-modal open" id="authGateModal">
+    <div class="modal-container auth-card">
+      <div class="auth-lock-icon">🔐</div>
+      <h3 class="modal-title" style="font-size: 1.45rem; margin-bottom: 0.5rem;">JobPilot Private System</h3>
+      <p style="font-size: 0.85rem; color: var(--text-muted); line-height: 1.5; margin-bottom: 1.5rem;">
+        This automated job discovery and application engine is private and restricted strictly to <strong>awaishamza579@gmail.com</strong>.
+      </p>
+
+      <div class="email-field" style="text-align: left;">
+        <label>Enter Authorized Owner Email</label>
+        <input type="email" id="authEmailInput" value="awaishamza579@gmail.com" placeholder="awaishamza579@gmail.com">
+      </div>
+
+      <div class="auth-err-msg" id="authErrorMsg"></div>
+
+      <div style="display:flex; flex-direction:column; gap:0.75rem; margin-top: 1.25rem;">
+        <button class="btn btn-primary" onclick="performLogin()">
+          <span>🔑</span> Verify & Unlock System
+        </button>
+        <a href="index.html" class="btn btn-secondary">
+          <span>←</span> Return to Public Portfolio
+        </a>
+      </div>
+
+      <div style="margin-top: 1.5rem; font-size: 0.75rem; color: var(--text-subtle);">
+        Protected by Client-Side Session Lock & Google Account Match
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       TOP NAVIGATION BAR
+       ======================================================================== -->
+  <header class="top-navbar">
+    <div class="brand-section">
+      <div class="brand-logo">JP</div>
+      <div class="brand-info">
+        <h1>
+          JobPilot Android
+          <span class="brand-badge">Private Engine</span>
+        </h1>
+        <p>
+          Owner: <strong id="currentLoggedInUser">awaishamza579@gmail.com</strong> • Lahore, PK
+        </p>
+      </div>
+    </div>
+
+    <!-- Main Navigation Tabs -->
+    <nav class="nav-tabs">
+      <button class="nav-tab-btn active" id="tabBtn_dashboard" onclick="switchTab('dashboard')">
+        <span>📊</span> Dashboard & Scanner
+      </button>
+      <button class="nav-tab-btn" id="tabBtn_tailor" onclick="switchTab('tailor')">
+        <span>📄</span> Resume Studio & PDF
+      </button>
+      <button class="nav-tab-btn" id="tabBtn_queue" onclick="switchTab('queue')">
+        <span>✉️</span> Application Dispatcher
+      </button>
+      <button class="nav-tab-btn" id="tabBtn_portfolio" onclick="switchTab('portfolio')">
+        <span>📱</span> Fact Repository
+      </button>
+      <button class="nav-tab-btn" id="tabBtn_database" onclick="switchTab('database')">
+        <span>🗄️</span> Sheets Database & Logs
+      </button>
+    </nav>
+
+    <!-- Safety Controls, Conflict Shield & Quota Indicators -->
+    <div class="header-actions">
+      <!-- REDIX.AI CONFLICT OF INTEREST SHIELD -->
+      <div class="conflict-shield-badge" title="Hard-coded Conflict of Interest Protection: No applications will ever be sent to Redix.ai or its employees.">
+        <span>🛡️</span> Redix.ai Blacklisted
+      </div>
+
+      <div class="daily-cap-widget" title="Pakistan Standard Time (Asia/Karachi UTC+5) Daily Quota">
+        <div class="daily-cap-indicator">
+          <div class="quota-dot" id="dailyQuotaDot"></div>
+          <span id="dailyCapCount">2 / 10 Used (PKT)</span>
+        </div>
+      </div>
+
+      <button class="kill-switch-btn" id="globalKillSwitchBtn" onclick="toggleKillSwitch()" title="Emergency Circuit Breaker">
+        <span>🛡️</span> Kill Switch (Armed)
+      </button>
+
+      <a href="index.html" class="btn btn-secondary btn-sm" title="Switch to Public Portfolio View">
+        <span>🌐</span> Public Portfolio
+      </a>
+
+      <button class="btn btn-secondary btn-sm" onclick="AUTH_CONFIG.logout()" title="Log out from JobPilot session">
+        <span>🚪</span> Logout
+      </button>
+    </div>
+  </header>
+
+  <!-- ========================================================================
+       MAIN CONTAINER
+       ======================================================================== -->
+  <main class="app-container">
+
+    <!-- HERO BANNER -->
+    <section class="hero-banner">
+      <div class="hero-left">
+        <h2 class="hero-title">Automated Discovery, Truthful Tailoring & Controlled Dispatch</h2>
+        <p class="hero-subtitle">
+          Private automation engine for <strong>Awais Hamza</strong>. Operates 100% free with zero paid APIs, deterministic 100-point algorithmic scoring, zero hallucinations rule, and strict conflict of interest protection.
+        </p>
+        <div class="hero-chips">
+          <span class="hero-chip verified" style="border-color: rgba(244, 63, 94, 0.4); color: #fca5a5; background: rgba(244, 63, 94, 0.1);">
+            🛑 Conflict Shield: Redix.ai Permanently Blacklisted
+          </span>
+          <span class="hero-chip verified">✓ Pakistan Remote Approved</span>
+          <span class="hero-chip verified">✓ Lahore Hybrid/Onsite Commute</span>
+          <span class="hero-chip verified">✓ 5 Play Store Published Apps</span>
+          <span class="hero-chip verified">✓ Max 10 Applications / Day</span>
+          <span class="hero-chip verified">✓ Zero Hallucinations Rule</span>
+        </div>
+      </div>
+      <div class="hero-actions">
+        <button class="btn btn-primary" id="fetchLiveJobsBtn" onclick="fetchLiveJobsFromInternet(true)">
+          <span>🔄</span> Auto-Fetch Live Jobs
+        </button>
+        <button class="btn btn-secondary" onclick="openModal('customAnalyzeModal')">
+          <span>🔍</span> Paste & Analyze Any JD
+        </button>
+        <button class="btn btn-secondary" onclick="exportDatabaseJson()">
+          <span>📥</span> Export Sheets Data
+        </button>
+      </div>
+    </section>
+
+    <!-- METRICS GRID -->
+    <section class="metrics-grid">
+      <div class="metric-card">
+        <div class="metric-header">
+          <span class="metric-title">Discovered Jobs</span>
+          <div class="metric-icon icon-blue">📡</div>
+        </div>
+        <div class="metric-val" id="metricDiscoveredCount">7</div>
+        <div class="metric-sub" id="metricFeedSub"><span>✓</span> Live Internet Feeds (Remotive, Arbeitnow, Jobicy)</div>
+      </div>
+
+      <div class="metric-card">
+        <div class="metric-header">
+          <span class="metric-title">Eligible (Score ≥ 80)</span>
+          <div class="metric-icon icon-emerald">🎯</div>
+        </div>
+        <div class="metric-val" id="metricEligibleCount">3</div>
+        <div class="metric-sub"><span>✓</span> Passes 6-Stage Gatekeeper</div>
+      </div>
+
+      <div class="metric-card">
+        <div class="metric-header">
+          <span class="metric-title">Blacklisted / Blocked</span>
+          <div class="metric-icon icon-rose" style="background:rgba(244,63,94,0.15); color:#f87171;">🚫</div>
+        </div>
+        <div class="metric-val" id="metricBlockedCount">4</div>
+        <div class="metric-sub"><span>🛡️</span> Redix.ai &amp; Gatekeeper Shield</div>
+      </div>
+
+      <div class="metric-card">
+        <div class="metric-header">
+          <span class="metric-title">Daily Quota (PKT)</span>
+          <div class="metric-icon icon-amber">⏱️</div>
+        </div>
+        <div class="metric-val" id="metricQuotaCount">2 / 10</div>
+        <div class="metric-sub" id="metricQuotaSub"><span>✓</span> 8 Free Slots Remaining Today</div>
+      </div>
+
+      <div class="metric-card">
+        <div class="metric-header">
+          <span class="metric-title">Total Cost</span>
+          <div class="metric-icon icon-cyan">💰</div>
+        </div>
+        <div class="metric-val">PKR 0</div>
+        <div class="metric-sub"><span>✓</span> Zero Paid Subscriptions</div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         VIEW 1: DASHBOARD & PIPELINE SCANNER
+         ====================================================================== -->
+    <section class="view-section active" id="view_dashboard">
+      <div class="dashboard-layout">
+        
+        <!-- Left Column: Job Feed List -->
+        <div class="panel-card">
+          <div class="panel-header">
+            <h3 class="panel-title">
+              <span>📋</span> Discovered Opportunities
+            </h3>
+            <div style="display:flex; align-items:center; gap:0.6rem; flex-wrap:wrap;">
+              <span id="liveFeedStatus" style="font-size: 0.78rem; color: var(--text-muted);">Connecting to live feeds...</span>
+              <button class="btn btn-secondary btn-sm" id="refreshFeedBtn" onclick="fetchLiveJobsFromInternet(true)" title="Fetch latest Android/Mobile jobs from internet">
+                <span>🔄</span> Refresh
+              </button>
+            </div>
+          </div>
+
+          <!-- Filter & Search Bar -->
+          <div class="filter-bar">
+            <div class="search-input-box">
+              <span class="search-icon">🔍</span>
+              <input type="text" id="jobSearchInput" placeholder="Filter by title, company, or tech (e.g. Room, Firebase)...">
+            </div>
+
+            <select class="select-filter" id="sortOrderFilter">
+              <option value="MOST_RELATED">Sort: Most Related (Best Match)</option>
+              <option value="NEWEST">Sort: Newest First</option>
+            </select>
+
+            <select class="select-filter" id="workModeFilter">
+              <option value="ALL">All Work Modes</option>
+              <option value="REMOTE">Remote Worldwide (PK Allowed)</option>
+              <option value="HYBRID">Hybrid (Lahore Commute)</option>
+              <option value="ONSITE">Onsite (Lahore)</option>
+            </select>
+
+            <select class="select-filter" id="statusFilter">
+              <option value="ALL">All Statuses</option>
+              <option value="AUTO_APPLY_READY">Eligible (Score ≥ 80)</option>
+              <option value="PENDING_MANUAL_ACTION">Web Form Applications</option>
+              <option value="HOLD_FOR_REVIEW">Hold for Review</option>
+              <option value="REJECTED_GATE_FAILED">Disqualified / Hard Block</option>
+            </select>
+          </div>
+
+          <!-- Job Cards List -->
+          <div class="job-list" id="jobCardsContainer">
+            <!-- Dynamically populated by app.js -->
+          </div>
+        </div>
+
+        <!-- Right Column: Inspector & 100-Point Algorithm Engine -->
+        <div class="panel-card" id="jobDetailInspector">
+          <!-- Dynamically populated by app.js -->
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         VIEW 2: RESUME TAILORING STUDIO & LIVE A4 PREVIEW
+         ====================================================================== -->
+    <section class="view-section" id="view_tailor">
+      <div class="tailor-studio-grid">
+        
+        <!-- Controls Column -->
+        <div class="controls-column">
+          <div class="panel-card" style="margin-bottom: 0;">
+            <div class="panel-header">
+              <h3 class="panel-title">
+                <span>⚙️</span> Tailoring Rules
+              </h3>
+            </div>
+
+            <div style="font-size: 0.85rem; color: var(--text-muted); line-height: 1.55; margin-bottom: 1.25rem;">
+              The engine dynamically prioritizes verified competencies and reorders featured Play Store apps based on the selected job, with <strong style="color:var(--accent-emerald);">strict zero-hallucination verification</strong>.
+            </div>
+
+            <div style="background: var(--bg-surface); padding: 1rem; border-radius: var(--radius-md); border: 1px solid var(--border-subtle); margin-bottom: 1.25rem;">
+              <div style="display:flex; justify-content:space-between; margin-bottom: 0.5rem; font-size: 0.8rem;">
+                <span style="color: var(--text-muted);">Target Employer:</span>
+                <strong style="color: #fff;" id="tailorTargetCompany">Nexify Global</strong>
+              </div>
+              <div style="display:flex; justify-content:space-between; margin-bottom: 0.5rem; font-size: 0.8rem;">
+                <span style="color: var(--text-muted);">Skills Prioritized:</span>
+                <span class="badge badge-cyan" id="tailorHighlightedCount">6 Prioritized</span>
+              </div>
+              <div style="display:flex; justify-content:space-between; font-size: 0.8rem;">
+                <span style="color: var(--text-muted);">Layout Format:</span>
+                <span style="color: var(--accent-emerald); font-weight: 600;">Standard Clean A4</span>
+              </div>
+            </div>
+
+            <div style="display:flex; flex-direction:column; gap: 0.75rem;">
+              <button class="btn btn-primary" onclick="printTailoredResume()">
+                <span>🖨️</span> Print / Save Clean PDF Resume
+              </button>
+              <button class="btn btn-secondary" onclick="switchTab('portfolio')">
+                <span>⭐</span> Choose Different Featured Project
+              </button>
+            </div>
+
+            <div style="margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid var(--border-subtle); font-size: 0.78rem; color: var(--text-subtle);">
+              🛡️ <strong>Safety Guarantee:</strong> Claims are strictly grounded in Awais Hamza's verified profile facts (BS CS from UCP, ~3 years exp, 5 published Play Store apps).
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Side: A4 Document Preview Canvas -->
+        <div class="resume-preview-wrapper" id="tailoredResumeCanvasContainer">
+          <!-- Dynamically populated with pixel-perfect A4 printable resume -->
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         VIEW 3: APPLICATION QUEUE & GMAIL COMPOSER
+         ====================================================================== -->
+    <section class="view-section" id="view_queue">
+      <div class="dashboard-layout">
+        
+        <!-- Left: Gmail Application Composer -->
+        <div class="panel-card">
+          <div class="panel-header">
+            <h3 class="panel-title">
+              <span>✉️</span> Gmail Application Composer
+            </h3>
+            <span class="badge badge-emerald">Verified Template</span>
+          </div>
+
+          <div class="email-composer-box">
+            <div class="email-field">
+              <label>Official Recipient (Corporate Domain Verified)</label>
+              <input type="text" id="emailRecipientInput" readonly>
+            </div>
+
+            <div class="email-field">
+              <label>Subject Line</label>
+              <input type="text" id="emailSubjectInput">
+            </div>
+
+            <div class="email-field">
+              <label>Job-Specific Cover Pitch (Ground Truth Only)</label>
+              <textarea id="emailBodyTextarea"></textarea>
+            </div>
+
+            <div class="attachment-badge" id="emailAttachmentName">
+              📎 Awais_Hamza_Android_Developer_Tailored_2026.pdf
+            </div>
+
+            <div style="display: flex; gap: 1rem; flex-wrap: wrap;">
+              <button class="btn btn-primary" onclick="triggerApplicationDraft(SYSTEM_STATE.selectedJobId)">
+                <span>⚡</span> Send to Gmail / Create Draft
+              </button>
+              <button class="btn btn-secondary" onclick="printTailoredResume()">
+                <span>📄</span> Export Attached PDF
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: Recent Application Attempts Log -->
+        <div class="panel-card">
+          <div class="panel-header">
+            <h3 class="panel-title">
+              <span>📜</span> Daily Application Attempts
+            </h3>
+            <span style="font-size: 0.8rem; color: var(--text-muted);">Max 10 / Day (PKT)</span>
+          </div>
+
+          <div class="table-responsive">
+            <table class="custom-table">
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Company</th>
+                  <th>Recipient</th>
+                  <th>Time (PKT)</th>
+                  <th>Mode</th>
+                  <th>Score</th>
+                </tr>
+              </thead>
+              <tbody id="attemptsTableBody">
+                <!-- Dynamically populated -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         VIEW 4: CANDIDATE FACT REPOSITORY
+         ====================================================================== -->
+    <section class="view-section" id="view_portfolio">
+      <div class="portfolio-hero">
+        <div class="portfolio-avatar">AH</div>
+        <div class="portfolio-info">
+          <h2>Awais Hamza</h2>
+          <div class="portfolio-subtitle">Android & Mobile Application Engineer</div>
+          <div class="portfolio-stats">
+            <span>📍 Lahore, Pakistan</span>
+            <span>🎓 BS Computer Science (UCP, 2018–2022)</span>
+            <span>💼 ~3 Years Professional Mobile Experience</span>
+            <span>🚀 5 Commercial Play Store Apps</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel-card">
+        <div class="panel-header">
+          <h3 class="panel-title">
+            <span>🎮</span> Live Google Play Store Applications & Projects
+          </h3>
+          <span style="font-size: 0.82rem; color: var(--text-muted);">Verified Immutable Fact Bank</span>
+        </div>
+
+        <div class="projects-grid" id="portfolioProjectsGrid">
+          <!-- Dynamically populated with Awais's 5 Play Store apps -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         VIEW 5: GOOGLE SHEETS RELATIONAL DATABASE & AUDIT LOGS
+         ====================================================================== -->
+    <section class="view-section" id="view_database">
+      <div class="panel-card">
+        <div class="panel-header">
+          <h3 class="panel-title">
+            <span>🗄️</span> Relational Data Model (9 Google Sheets Tabs)
+          </h3>
+          <button class="btn btn-emerald btn-sm" onclick="exportDatabaseJson()">
+            <span>📥</span> Export JSON / Backup
+          </button>
+        </div>
+
+        <div style="font-size: 0.85rem; color: var(--text-muted); line-height: 1.6; margin-bottom: 1.5rem;">
+          This database design mirrors the 9 Google Sheets relational architecture specified in the architectural plan. All records are indexed, deduplicated via SHA-256 hashes, and partitioned by Pakistan calendar day (UTC+5).
+        </div>
+
+        <div class="table-responsive" style="margin-bottom: 2rem;">
+          <table class="custom-table">
+            <thead>
+              <tr>
+                <th>Tab Name</th>
+                <th>Primary Key</th>
+                <th>Key Purpose & Columns</th>
+                <th>Storage Quota Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td style="font-weight:700; color:#fff;">JobListings</td>
+                <td><code>job_id (UUID)</code></td>
+                <td>Stores normalized job listings, deduplication hash, clean URL, source feed.</td>
+                <td><span class="badge badge-emerald">Optimal (< 10K rows)</span></td>
+              </tr>
+              <tr>
+                <td style="font-weight:700; color:#fff;">UserProfileFacts</td>
+                <td><code>fact_id</code></td>
+                <td>Awais Hamza's verified credentials, work history, degree, and 5 Play Store apps.</td>
+                <td><span class="badge badge-emerald">Static & Verified</span></td>
+              </tr>
+              <tr>
+                <td style="font-weight:700; color:#fff;">MatchingResults</td>
+                <td><code>match_id</code></td>
+                <td>100-point breakdown (Tech 35, Exp 20, Role 15, Quals 10, Mode 10, Fresh 5, Source 5).</td>
+                <td><span class="badge badge-emerald">Recorded</span></td>
+              </tr>
+              <tr>
+                <td style="font-weight:700; color:#fff;">GeneratedResumes</td>
+                <td><code>resume_id</code></td>
+                <td>Audit registry of generated PDF files, Drive URLs, checksums, and prioritized skills.</td>
+                <td><span class="badge badge-emerald">Validated</span></td>
+              </tr>
+              <tr>
+                <td style="font-weight:700; color:#fff;">ApplicationAttempts</td>
+                <td><code>attempt_id</code></td>
+                <td>Strict daily attempt tracker (max 10/day PKT), Gmail Message-ID, recipient.</td>
+                <td><span class="badge badge-amber">2/10 Used Today</span></td>
+              </tr>
+              <tr>
+                <td style="font-weight:700; color:#fff;">RecruiterReplies</td>
+                <td><code>reply_id</code></td>
+                <td>Inbound recruiter replies tracked via Gmail Thread-ID.</td>
+                <td><span class="badge badge-blue">Monitoring</span></td>
+              </tr>
+              <tr>
+                <td style="font-weight:700; color:#fff;">SourceMonitoring</td>
+                <td><code>source_id</code></td>
+                <td>Health checks for Arbeitnow, Remotive, WWR RSS, and LinkedIn Alerts.</td>
+                <td><span class="badge badge-emerald">Healthy (0 Errors)</span></td>
+              </tr>
+              <tr>
+                <td style="font-weight:700; color:#fff;">SystemConfig</td>
+                <td><code>config_key</code></td>
+                <td>Kill Switch state, daily limit (10), execution mode (DRAFT_ONLY), thresholds.</td>
+                <td><span class="badge badge-purple">Armed & Secure</span></td>
+              </tr>
+              <tr>
+                <td style="font-weight:700; color:#fff;">AuditLogs</td>
+                <td><code>log_id</code></td>
+                <td>Detailed operational event stream and security timestamps.</td>
+                <td><span class="badge badge-blue">Active</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="panel-header">
+          <h4 class="panel-title" style="font-size: 1.05rem;">
+            <span>🛡️</span> Live System Audit & Safety Logs
+          </h4>
+        </div>
+
+        <div class="table-responsive">
+          <table class="custom-table">
+            <thead>
+              <tr>
+                <th>Timestamp (PKT)</th>
+                <th>Event Type</th>
+                <th>Diagnostic Message</th>
+              </tr>
+            </thead>
+            <tbody id="auditLogsTableBody">
+              <!-- Dynamically populated -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ========================================================================
+       MODAL: CUSTOM JOB DESCRIPTION ANALYZER
+       ======================================================================== -->
+  <div class="modal-overlay" id="customAnalyzeModal">
+    <div class="modal-container">
+      <div class="modal-header">
+        <h3 class="modal-title">Paste & Analyze External Job Description</h3>
+        <button class="modal-close-btn" onclick="closeModal('customAnalyzeModal')">×</button>
+      </div>
+
+      <div style="font-size: 0.85rem; color: var(--text-muted); line-height: 1.5; margin-bottom: 1.25rem;">
+        Paste any job posting from LinkedIn, Upwork, or an email alert. The engine will instantly run the 6-stage Gatekeeper (including Redix.ai conflict shield), calculate the 100-point score, and generate a tailored resume for Awais Hamza.
+      </div>
+
+      <div class="email-field">
+        <label>Job Title</label>
+        <input type="text" id="analyzeTitleInput" value="Android Developer (Kotlin / Jetpack)">
+      </div>
+
+      <div class="email-field">
+        <label>Company / Organization</label>
+        <input type="text" id="analyzeCompanyInput" value="Global Mobile Ventures">
+      </div>
+
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+        <div class="email-field">
+          <label>Work Mode</label>
+          <select class="select-filter" id="analyzeModeSelect" style="width: 100%;">
+            <option value="REMOTE">Remote (Worldwide / PK Eligible)</option>
+            <option value="HYBRID">Hybrid (Lahore Commute)</option>
+            <option value="ONSITE">Onsite (Lahore)</option>
+          </select>
+        </div>
+        <div class="email-field">
+          <label>Location Text</label>
+          <input type="text" id="analyzeLocInput" value="Worldwide Remote (Accepts Pakistan)">
+        </div>
+      </div>
+
+      <div class="email-field">
+        <label>Full Job Description Content</label>
+        <textarea id="analyzeDescInput" placeholder="Paste the job description text here... (e.g. Seeking Android Developer with Kotlin, Room, Firebase, Glide, Play Store experience...)"></textarea>
+      </div>
+
+      <div style="display: flex; justify-content: flex-end; gap: 0.85rem; margin-top: 1.25rem;">
+        <button class="btn btn-secondary" onclick="closeModal('customAnalyzeModal')">Cancel</button>
+        <button class="btn btn-emerald" onclick="runCustomJobAnalyzer()">
+          <span>⚡</span> Evaluate & Score Job
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
